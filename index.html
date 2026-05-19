@@ -1,0 +1,1729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgentExchange – MCP & API Listings</title>
+  <style>
+    /* ─── Reset & tokens ───────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --sf-blue:       #0176d3;
+      --sf-blue-dark:  #014486;
+      --sf-blue-light: #e8f4fd;
+      --sf-teal:       #06a59a;
+      --sf-teal-light: #e0f5f4;
+      --sf-purple:     #7b5ea7;
+      --sf-purple-light: #f3eeff;
+      --sf-orange:     #dd7a01;
+      --sf-orange-light: #fef3e2;
+      --sf-green:      #2e844a;
+      --sf-green-light:#eaf5ea;
+      --sf-red:        #ba0517;
+      --sf-red-light:  #fdecea;
+      --sf-neutral-10: #f3f3f3;
+      --sf-neutral-20: #e5e5e5;
+      --sf-neutral-50: #747474;
+      --sf-neutral-80: #3e3e3c;
+      --sf-neutral-90: #181818;
+      --shadow-sm:     0 1px 3px rgba(0,0,0,.12);
+      --shadow-md:     0 4px 12px rgba(0,0,0,.12);
+      --shadow-lg:     0 8px 24px rgba(0,0,0,.14);
+      --radius:        8px;
+      --radius-lg:     12px;
+      --font: -apple-system, BlinkMacSystemFont, 'Salesforce Sans', 'Helvetica Neue', sans-serif;
+    }
+    body { font-family: var(--font); background: #f4f6f9; color: var(--sf-neutral-80); font-size: 14px; }
+
+    /* ─── Global nav ────────────────────────────────────────────── */
+    .top-nav {
+      background: var(--sf-blue-dark);
+      color: #fff;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      gap: 24px;
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      box-shadow: var(--shadow-md);
+    }
+    .top-nav .logo { font-size: 18px; font-weight: 700; letter-spacing: -.3px; display: flex; align-items: center; gap: 8px; }
+    .top-nav .logo span { background: var(--sf-teal); color: #fff; border-radius: 4px; padding: 2px 7px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
+    .top-nav nav { display: flex; gap: 4px; margin-left: 16px; }
+    .top-nav nav a { color: rgba(255,255,255,.8); text-decoration: none; padding: 6px 12px; border-radius: 4px; font-size: 13px; transition: background .15s; cursor: pointer; }
+    .top-nav nav a:hover, .top-nav nav a.active { background: rgba(255,255,255,.15); color: #fff; }
+    .top-nav .spacer { flex: 1; }
+    .top-nav .user-pill { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .top-nav .avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--sf-teal); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+    .top-nav .role-badge { background: rgba(255,255,255,.15); border-radius: 20px; padding: 3px 10px; font-size: 11px; }
+
+    /* ─── Role switcher ─────────────────────────────────────────── */
+    .role-switcher {
+      background: #fff;
+      border-bottom: 1px solid var(--sf-neutral-20);
+      padding: 8px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--sf-neutral-50);
+    }
+    .role-switcher strong { color: var(--sf-neutral-80); }
+    .role-btn {
+      border: 1px solid var(--sf-neutral-20);
+      background: #fff;
+      border-radius: 20px;
+      padding: 4px 14px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all .15s;
+      color: var(--sf-neutral-80);
+    }
+    .role-btn.active { background: var(--sf-blue); border-color: var(--sf-blue); color: #fff; }
+    .role-btn:hover:not(.active) { border-color: var(--sf-blue); color: var(--sf-blue); }
+
+    /* ─── Views ─────────────────────────────────────────────────── */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* ─── Marketplace layout ────────────────────────────────────── */
+    .marketplace-layout {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      min-height: calc(100vh - 104px);
+    }
+    .sidebar {
+      background: #fff;
+      border-right: 1px solid var(--sf-neutral-20);
+      padding: 20px 0;
+      position: sticky;
+      top: 104px;
+      height: calc(100vh - 104px);
+      overflow-y: auto;
+    }
+    .sidebar-section { padding: 0 16px 16px; }
+    .sidebar-section-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--sf-neutral-50); margin-bottom: 8px; }
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--sf-neutral-80);
+      transition: background .12s;
+      text-decoration: none;
+    }
+    .sidebar-link:hover { background: var(--sf-neutral-10); }
+    .sidebar-link.active { background: var(--sf-blue-light); color: var(--sf-blue); font-weight: 600; }
+    .sidebar-link .icon { width: 18px; text-align: center; }
+    .sidebar-count { margin-left: auto; background: var(--sf-neutral-20); color: var(--sf-neutral-50); border-radius: 10px; padding: 1px 7px; font-size: 11px; }
+    .sidebar-link.active .sidebar-count { background: var(--sf-blue); color: #fff; }
+    .sidebar hr { border: none; border-top: 1px solid var(--sf-neutral-20); margin: 12px 16px; }
+
+    .main-content { padding: 24px; }
+
+    /* ─── Page header bar ───────────────────────────────────────── */
+    .page-header { margin-bottom: 20px; }
+    .page-header h1 { font-size: 22px; font-weight: 700; color: var(--sf-neutral-90); }
+    .page-header p  { color: var(--sf-neutral-50); margin-top: 4px; font-size: 13px; }
+
+    /* ─── Filter/search bar ─────────────────────────────────────── */
+    .search-filter-bar {
+      background: #fff;
+      border: 1px solid var(--sf-neutral-20);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .search-box {
+      flex: 1;
+      min-width: 220px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--sf-neutral-10);
+      border-radius: 6px;
+      padding: 8px 12px;
+    }
+    .search-box input { border: none; background: none; outline: none; font-size: 13px; width: 100%; }
+    .filter-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip {
+      border: 1px solid var(--sf-neutral-20);
+      border-radius: 20px;
+      padding: 5px 14px;
+      font-size: 12px;
+      cursor: pointer;
+      background: #fff;
+      transition: all .12s;
+      white-space: nowrap;
+    }
+    .chip:hover { border-color: var(--sf-blue); color: var(--sf-blue); }
+    .chip.active { background: var(--sf-blue); border-color: var(--sf-blue); color: #fff; }
+    .chip.teal { }
+    .chip.teal.active { background: var(--sf-teal); border-color: var(--sf-teal); }
+
+    /* ─── MCP Feature Banner ────────────────────────────────────── */
+    .feature-banner {
+      background: linear-gradient(135deg, var(--sf-blue-dark) 0%, var(--sf-blue) 60%, var(--sf-teal) 100%);
+      border-radius: var(--radius-lg);
+      padding: 24px 28px;
+      color: #fff;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    .feature-banner .badge-new {
+      background: var(--sf-orange);
+      border-radius: 4px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      white-space: nowrap;
+    }
+    .feature-banner h2 { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+    .feature-banner p  { font-size: 13px; opacity: .85; }
+    .feature-banner .spacer { flex: 1; }
+    .btn-ghost-white { border: 1px solid rgba(255,255,255,.5); color: #fff; background: rgba(255,255,255,.1); border-radius: 6px; padding: 8px 18px; font-size: 13px; font-weight: 600; cursor: pointer; transition: background .15s; white-space: nowrap; }
+    .btn-ghost-white:hover { background: rgba(255,255,255,.2); }
+
+    /* ─── Section headings ──────────────────────────────────────── */
+    .section-heading {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .section-heading h2 { font-size: 16px; font-weight: 700; }
+    .section-heading .tag {
+      background: var(--sf-teal-light);
+      color: var(--sf-teal);
+      border-radius: 20px;
+      padding: 3px 10px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .section-heading .see-all { margin-left: auto; color: var(--sf-blue); font-size: 12px; cursor: pointer; text-decoration: underline; }
+
+    /* ─── Listing cards ─────────────────────────────────────────── */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    .listing-card {
+      background: #fff;
+      border: 1px solid var(--sf-neutral-20);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      cursor: pointer;
+      transition: box-shadow .15s, border-color .15s, transform .12s;
+      position: relative;
+      overflow: hidden;
+    }
+    .listing-card:hover { box-shadow: var(--shadow-md); border-color: var(--sf-blue); transform: translateY(-1px); }
+    .listing-card .card-top { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+    .listing-card .card-logo {
+      width: 48px; height: 48px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; flex-shrink: 0; border: 1px solid var(--sf-neutral-20);
+    }
+    .listing-card .card-meta { flex: 1; min-width: 0; }
+    .listing-card .card-name { font-size: 14px; font-weight: 700; color: var(--sf-neutral-90); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .listing-card .card-vendor { font-size: 12px; color: var(--sf-neutral-50); margin-top: 2px; }
+    .listing-card .card-type-pill {
+      border-radius: 4px; padding: 2px 7px; font-size: 10px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .3px; white-space: nowrap;
+    }
+    .pill-mcp    { background: var(--sf-teal-light);   color: var(--sf-teal); }
+    .pill-api    { background: var(--sf-blue-light);    color: var(--sf-blue); }
+    .pill-pkg    { background: var(--sf-purple-light);  color: var(--sf-purple); }
+    .listing-card .card-desc { font-size: 12px; color: var(--sf-neutral-50); line-height: 1.5; margin-bottom: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .listing-card .card-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tag-sm { background: var(--sf-neutral-10); color: var(--sf-neutral-50); border-radius: 4px; padding: 2px 8px; font-size: 11px; }
+    .listing-card .card-footer { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--sf-neutral-10); padding-top: 12px; }
+    .listing-card .card-price { font-size: 13px; font-weight: 700; color: var(--sf-neutral-90); }
+    .listing-card .card-price span { font-size: 11px; font-weight: 400; color: var(--sf-neutral-50); }
+    .listing-card .card-stars { color: var(--sf-orange); font-size: 12px; }
+    .card-ribbon {
+      position: absolute; top: 12px; right: -1px;
+      background: var(--sf-green); color: #fff;
+      font-size: 10px; font-weight: 700; padding: 3px 8px;
+      border-radius: 3px 0 0 3px;
+    }
+    .card-ribbon.new-ribbon { background: var(--sf-blue); }
+
+    /* ─── Buttons ───────────────────────────────────────────────── */
+    .btn { border: none; border-radius: 6px; padding: 8px 18px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all .15s; display: inline-flex; align-items: center; gap: 6px; }
+    .btn-primary   { background: var(--sf-blue); color: #fff; }
+    .btn-primary:hover { background: var(--sf-blue-dark); }
+    .btn-secondary { background: #fff; color: var(--sf-blue); border: 1px solid var(--sf-blue); }
+    .btn-secondary:hover { background: var(--sf-blue-light); }
+    .btn-success   { background: var(--sf-green); color: #fff; }
+    .btn-success:hover { background: #1e5c33; }
+    .btn-danger    { background: var(--sf-red); color: #fff; }
+    .btn-danger:hover  { opacity: .9; }
+    .btn-sm { padding: 5px 12px; font-size: 12px; }
+    .btn-lg { padding: 11px 24px; font-size: 14px; }
+
+    /* ─── Modal overlay ─────────────────────────────────────────── */
+    .modal-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.45);
+      z-index: 500;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 780px;
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: slideUp .2s ease;
+    }
+    .modal-wide { max-width: 900px; }
+    @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .modal-header {
+      padding: 20px 24px 16px;
+      border-bottom: 1px solid var(--sf-neutral-20);
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      background: #fff;
+      z-index: 10;
+    }
+    .modal-header .modal-logo { width: 56px; height: 56px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 28px; border: 1px solid var(--sf-neutral-20); flex-shrink: 0; }
+    .modal-header .modal-title { flex: 1; }
+    .modal-header .modal-title h2 { font-size: 18px; font-weight: 700; }
+    .modal-header .modal-title p  { font-size: 12px; color: var(--sf-neutral-50); margin-top: 2px; }
+    .modal-header .close-btn { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--sf-neutral-50); padding: 4px; line-height: 1; }
+    .modal-header .close-btn:hover { color: var(--sf-neutral-90); }
+    .modal-body { padding: 24px; }
+    .modal-footer { padding: 16px 24px; border-top: 1px solid var(--sf-neutral-20); display: flex; align-items: center; gap: 12px; justify-content: flex-end; background: var(--sf-neutral-10); border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+
+    /* ─── Detail tabs ───────────────────────────────────────────── */
+    .tab-bar { display: flex; gap: 4px; border-bottom: 2px solid var(--sf-neutral-20); margin-bottom: 20px; }
+    .tab { padding: 8px 16px; font-size: 13px; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; color: var(--sf-neutral-50); }
+    .tab.active { color: var(--sf-blue); border-bottom-color: var(--sf-blue); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ─── Info rows / key-value ─────────────────────────────────── */
+    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+    .info-block { background: var(--sf-neutral-10); border-radius: var(--radius); padding: 14px; }
+    .info-block .label { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--sf-neutral-50); letter-spacing: .5px; margin-bottom: 4px; }
+    .info-block .value { font-size: 14px; font-weight: 600; color: var(--sf-neutral-90); }
+    .info-block .value.green { color: var(--sf-green); }
+    .info-block .value.blue  { color: var(--sf-blue); }
+
+    /* ─── Tool list ─────────────────────────────────────────────── */
+    .tool-list { display: flex; flex-direction: column; gap: 10px; }
+    .tool-item {
+      background: var(--sf-neutral-10);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      border-left: 3px solid var(--sf-blue);
+    }
+    .tool-item.mcp-tool { border-left-color: var(--sf-teal); }
+    .tool-item h4 { font-size: 13px; font-weight: 700; margin-bottom: 4px; font-family: monospace; color: var(--sf-blue-dark); }
+    .tool-item.mcp-tool h4 { color: var(--sf-teal); }
+    .tool-item p { font-size: 12px; color: var(--sf-neutral-50); }
+    .tool-item .param-list { margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
+    .param-tag { background: #fff; border: 1px solid var(--sf-neutral-20); border-radius: 4px; padding: 2px 8px; font-size: 11px; font-family: monospace; color: var(--sf-neutral-80); }
+
+    /* ─── Pricing card ──────────────────────────────────────────── */
+    .pricing-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .pricing-card { border: 2px solid var(--sf-neutral-20); border-radius: var(--radius); padding: 16px; cursor: pointer; transition: all .15s; text-align: center; }
+    .pricing-card:hover { border-color: var(--sf-blue); }
+    .pricing-card.selected { border-color: var(--sf-blue); background: var(--sf-blue-light); }
+    .pricing-card h4 { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+    .pricing-card .price { font-size: 22px; font-weight: 700; color: var(--sf-blue); }
+    .pricing-card .price span { font-size: 12px; font-weight: 400; color: var(--sf-neutral-50); }
+    .pricing-card .desc { font-size: 11px; color: var(--sf-neutral-50); margin-top: 6px; }
+
+    /* ─── Handshake flow animator ───────────────────────────────── */
+    .flow-steps { display: flex; flex-direction: column; gap: 0; position: relative; }
+    .flow-step { display: flex; align-items: flex-start; gap: 14px; padding: 14px 0; position: relative; }
+    .flow-step:not(:last-child)::after { content: ''; position: absolute; left: 15px; top: 42px; bottom: 0; width: 2px; background: var(--sf-neutral-20); }
+    .flow-step.done::after { background: var(--sf-green); }
+    .flow-step-num { width: 32px; height: 32px; border-radius: 50%; background: var(--sf-neutral-20); color: var(--sf-neutral-50); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0; z-index: 1; }
+    .flow-step.done .flow-step-num { background: var(--sf-green); color: #fff; }
+    .flow-step.active .flow-step-num { background: var(--sf-blue); color: #fff; animation: pulse 1s infinite; }
+    @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(1,118,211,.4); } 50% { box-shadow: 0 0 0 6px rgba(1,118,211,0); } }
+    .flow-step .step-content h4 { font-size: 13px; font-weight: 700; margin-bottom: 2px; }
+    .flow-step .step-content p  { font-size: 12px; color: var(--sf-neutral-50); }
+    .flow-step.done .step-content h4 { color: var(--sf-green); }
+
+    /* ─── Success screen ────────────────────────────────────────── */
+    .success-screen { text-align: center; padding: 32px 24px; }
+    .success-screen .check-circle { width: 72px; height: 72px; border-radius: 50%; background: var(--sf-green-light); display: flex; align-items: center; justify-content: center; font-size: 36px; margin: 0 auto 20px; }
+    .success-screen h2 { font-size: 20px; font-weight: 700; margin-bottom: 8px; color: var(--sf-green); }
+    .success-screen p  { color: var(--sf-neutral-50); font-size: 13px; max-width: 420px; margin: 0 auto; }
+    .provision-detail { background: var(--sf-neutral-10); border-radius: var(--radius); padding: 14px 20px; margin-top: 20px; text-align: left; }
+    .provision-detail li { font-size: 12px; color: var(--sf-neutral-80); margin-bottom: 4px; list-style: none; padding-left: 20px; position: relative; }
+    .provision-detail li::before { content: '✓'; position: absolute; left: 0; color: var(--sf-green); font-weight: 700; }
+
+    /* ─── ISV submission wizard ─────────────────────────────────── */
+    .wizard-steps { display: flex; gap: 0; margin-bottom: 28px; }
+    .wizard-step { flex: 1; text-align: center; position: relative; }
+    .wizard-step::after { content: ''; position: absolute; top: 16px; right: 0; width: 50%; height: 2px; background: var(--sf-neutral-20); z-index: 0; }
+    .wizard-step:last-child::after { display: none; }
+    .wizard-step::before { content: ''; position: absolute; top: 16px; left: 0; width: 50%; height: 2px; background: var(--sf-neutral-20); z-index: 0; }
+    .wizard-step:first-child::before { display: none; }
+    .wizard-step.done::before, .wizard-step.done::after { background: var(--sf-green); }
+    .wizard-step.active::before { background: var(--sf-blue); }
+    .wizard-dot { width: 32px; height: 32px; border-radius: 50%; background: var(--sf-neutral-20); color: var(--sf-neutral-50); display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; position: relative; z-index: 1; margin-bottom: 6px; }
+    .wizard-step.done .wizard-dot { background: var(--sf-green); color: #fff; }
+    .wizard-step.active .wizard-dot { background: var(--sf-blue); color: #fff; }
+    .wizard-label { font-size: 11px; color: var(--sf-neutral-50); display: block; }
+    .wizard-step.active .wizard-label { color: var(--sf-blue); font-weight: 600; }
+    .wizard-panel { display: none; }
+    .wizard-panel.active { display: block; }
+
+    /* ─── Form elements ─────────────────────────────────────────── */
+    .form-group { margin-bottom: 18px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 700; color: var(--sf-neutral-80); margin-bottom: 6px; }
+    .form-group label .required { color: var(--sf-red); margin-left: 2px; }
+    .form-control {
+      width: 100%;
+      border: 1px solid var(--sf-neutral-20);
+      border-radius: 6px;
+      padding: 9px 12px;
+      font-size: 13px;
+      color: var(--sf-neutral-80);
+      transition: border-color .12s, box-shadow .12s;
+      outline: none;
+      font-family: var(--font);
+    }
+    .form-control:focus { border-color: var(--sf-blue); box-shadow: 0 0 0 3px rgba(1,118,211,.15); }
+    .form-control.mono { font-family: monospace; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-hint { font-size: 11px; color: var(--sf-neutral-50); margin-top: 4px; }
+    .form-section-title { font-size: 13px; font-weight: 700; color: var(--sf-neutral-90); margin-bottom: 14px; border-bottom: 1px solid var(--sf-neutral-20); padding-bottom: 8px; }
+    .radio-group { display: flex; gap: 12px; flex-wrap: wrap; }
+    .radio-card { border: 2px solid var(--sf-neutral-20); border-radius: var(--radius); padding: 12px 16px; cursor: pointer; flex: 1; min-width: 140px; transition: all .12s; }
+    .radio-card:hover { border-color: var(--sf-blue); }
+    .radio-card.selected { border-color: var(--sf-blue); background: var(--sf-blue-light); }
+    .radio-card h4 { font-size: 13px; font-weight: 700; margin-bottom: 3px; }
+    .radio-card p  { font-size: 11px; color: var(--sf-neutral-50); }
+    .radio-card.selected h4 { color: var(--sf-blue); }
+    select.form-control { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23747474' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; }
+
+    /* ─── Subscriptions list ────────────────────────────────────── */
+    .sub-table { width: 100%; border-collapse: collapse; }
+    .sub-table th { text-align: left; padding: 10px 14px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--sf-neutral-50); border-bottom: 2px solid var(--sf-neutral-20); background: var(--sf-neutral-10); }
+    .sub-table td { padding: 14px; border-bottom: 1px solid var(--sf-neutral-10); font-size: 13px; vertical-align: middle; }
+    .sub-table tr:last-child td { border-bottom: none; }
+    .sub-table tr:hover td { background: var(--sf-neutral-10); }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+    .dot-green { background: var(--sf-green); }
+    .dot-orange { background: var(--sf-orange); }
+    .dot-red    { background: var(--sf-red); }
+
+    /* ─── Alert / notice ────────────────────────────────────────── */
+    .alert { border-radius: var(--radius); padding: 12px 16px; font-size: 13px; margin-bottom: 16px; display: flex; gap: 10px; align-items: flex-start; }
+    .alert-info    { background: var(--sf-blue-light); border-left: 3px solid var(--sf-blue); color: var(--sf-blue-dark); }
+    .alert-warning { background: var(--sf-orange-light); border-left: 3px solid var(--sf-orange); color: #7a3d00; }
+    .alert-success { background: var(--sf-green-light); border-left: 3px solid var(--sf-green); color: #1b4332; }
+
+    /* ─── Procurement approval modal ───────────────────────────── */
+    .approval-badge { background: var(--sf-orange-light); color: var(--sf-orange); border-radius: 20px; padding: 4px 14px; font-size: 12px; font-weight: 700; display: inline-block; margin-bottom: 16px; }
+
+    /* ─── Responsive tweaks ─────────────────────────────────────── */
+    @media (max-width: 768px) {
+      .marketplace-layout { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .info-grid { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ─── Spinner ───────────────────────────────────────────────── */
+    .spinner { width: 20px; height: 20px; border: 2px solid var(--sf-neutral-20); border-top-color: var(--sf-blue); border-radius: 50%; animation: spin .7s linear infinite; display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ─── Code block ────────────────────────────────────────────── */
+    .code-block { background: #1e1e2e; color: #cdd6f4; border-radius: var(--radius); padding: 16px; font-family: monospace; font-size: 12px; line-height: 1.6; overflow-x: auto; margin-bottom: 12px; }
+    .code-block .kw  { color: #89b4fa; }
+    .code-block .str { color: #a6e3a1; }
+    .code-block .cm  { color: #6c7086; }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     TOP NAV
+═══════════════════════════════════════════════════════════════ -->
+<header class="top-nav">
+  <div class="logo">AgentExchange <span>Beta</span></div>
+  <nav>
+    <a class="active" onclick="switchView('marketplace')">Marketplace</a>
+    <a onclick="switchView('subscriptions')">My Connections</a>
+    <a onclick="switchView('isv')">Publish Listing</a>
+  </nav>
+  <div class="spacer"></div>
+  <div class="user-pill">
+    <div class="avatar" id="avatarInitial">CA</div>
+    <div class="role-badge" id="roleLabel">Customer Admin</div>
+  </div>
+</header>
+
+<!-- Role switcher -->
+<div class="role-switcher">
+  <strong>Viewing as:</strong>
+  <button class="role-btn active" id="roleBtn-admin" onclick="setRole('admin')">Customer Admin</button>
+  <button class="role-btn" id="roleBtn-procurement" onclick="setRole('procurement')">Procurement Manager</button>
+  <button class="role-btn" id="roleBtn-isv" onclick="setRole('isv')">ISV Partner</button>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     VIEW: MARKETPLACE
+═══════════════════════════════════════════════════════════════ -->
+<div id="view-marketplace" class="view active">
+  <div class="marketplace-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Browse</div>
+        <a class="sidebar-link active" onclick="filterCategory('all')"><span class="icon">🏠</span> All Listings <span class="sidebar-count">47</span></a>
+        <a class="sidebar-link" onclick="filterCategory('mcp')"><span class="icon">🔗</span> MCP Servers <span class="sidebar-count" id="mcpCount">12</span></a>
+        <a class="sidebar-link" onclick="filterCategory('api')"><span class="icon">⚡</span> API Connectors <span class="sidebar-count">18</span></a>
+        <a class="sidebar-link" onclick="filterCategory('package')"><span class="icon">📦</span> Packages <span class="sidebar-count">17</span></a>
+      </div>
+      <hr>
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Categories</div>
+        <a class="sidebar-link" onclick="filterTag('crm')"><span class="icon">👥</span> CRM & Sales</a>
+        <a class="sidebar-link" onclick="filterTag('analytics')"><span class="icon">📊</span> Analytics & BI</a>
+        <a class="sidebar-link" onclick="filterTag('ai')"><span class="icon">🤖</span> AI & Automation</a>
+        <a class="sidebar-link" onclick="filterTag('data')"><span class="icon">🗄️</span> Data & Integration</a>
+        <a class="sidebar-link" onclick="filterTag('docs')"><span class="icon">📄</span> Documents & Files</a>
+        <a class="sidebar-link" onclick="filterTag('comms')"><span class="icon">💬</span> Communications</a>
+      </div>
+      <hr>
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Auth Type</div>
+        <a class="sidebar-link" onclick="filterAuth('oauth2')"><span class="icon">🔐</span> OAuth 2.0</a>
+        <a class="sidebar-link" onclick="filterAuth('apikey')"><span class="icon">🗝️</span> API Key</a>
+        <a class="sidebar-link" onclick="filterAuth('bearer')"><span class="icon">🎫</span> Bearer Token</a>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main-content">
+
+      <!-- Feature banner -->
+      <div class="feature-banner">
+        <div>
+          <div class="badge-new">New in Release 264</div>
+          <h2 style="margin-top:8px">MCP & API Connector Listings</h2>
+          <p>Zero-package setup — connect third-party AI tools to your Agentforce agents in one click. No managed packages required.</p>
+        </div>
+        <div class="spacer"></div>
+        <button class="btn-ghost-white" onclick="switchView('isv')">Publish Your API →</button>
+      </div>
+
+      <!-- Search bar -->
+      <div class="search-filter-bar">
+        <div class="search-box">
+          <span>🔍</span>
+          <input type="text" placeholder="Search listings, capabilities, vendors…" id="searchInput" oninput="filterListings()" />
+        </div>
+        <div class="filter-chips">
+          <span class="chip active" id="chip-all"       onclick="chipFilter('all')">All</span>
+          <span class="chip teal"  id="chip-mcp"        onclick="chipFilter('mcp')">🔗 MCP Servers</span>
+          <span class="chip"       id="chip-api"        onclick="chipFilter('api')">⚡ API Connectors</span>
+          <span class="chip"       id="chip-package"    onclick="chipFilter('package')">📦 Packages</span>
+          <span class="chip"       id="chip-new"        onclick="chipFilter('new')">✨ New</span>
+        </div>
+      </div>
+
+      <!-- MCP Spotlight section -->
+      <div id="mcpSection">
+        <div class="section-heading">
+          <h2>🔗 Featured MCP Servers</h2>
+          <div class="tag">Package-Free · Instant Connect</div>
+          <span class="see-all" onclick="chipFilter('mcp')">See all 12 →</span>
+        </div>
+        <div class="card-grid" id="mcpGrid"></div>
+      </div>
+
+      <!-- API Connectors section -->
+      <div id="apiSection">
+        <div class="section-heading">
+          <h2>⚡ API Connectors</h2>
+          <div class="tag" style="background:var(--sf-blue-light);color:var(--sf-blue)">Zero-Package</div>
+        </div>
+        <div class="card-grid" id="apiGrid"></div>
+      </div>
+
+      <!-- All listings (filtered) -->
+      <div id="allSection" style="display:none">
+        <div class="section-heading"><h2>Search Results</h2></div>
+        <div class="card-grid" id="allGrid"></div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     VIEW: MY CONNECTIONS / SUBSCRIPTIONS
+═══════════════════════════════════════════════════════════════ -->
+<div id="view-subscriptions" class="view">
+  <div class="main-content" style="max-width:1100px;margin:0 auto;">
+    <div class="page-header">
+      <h1>My Connections</h1>
+      <p>Active API and MCP subscriptions provisioned in your org</p>
+    </div>
+
+    <div class="alert alert-info">
+      <span>ℹ️</span>
+      <div>Credentials are stored securely in Named Credentials / MCP Registry — never exposed in plain text. <strong>Org: Acme Corp Production (00D…xyz)</strong></div>
+    </div>
+
+    <div style="background:#fff;border:1px solid var(--sf-neutral-20);border-radius:var(--radius-lg);overflow:hidden">
+      <table class="sub-table">
+        <thead>
+          <tr>
+            <th>Service</th>
+            <th>Type</th>
+            <th>Auth Method</th>
+            <th>Provisioned</th>
+            <th>Status</th>
+            <th>Monthly Cost</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="subTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     VIEW: ISV PUBLISH LISTING
+═══════════════════════════════════════════════════════════════ -->
+<div id="view-isv" class="view">
+  <div class="main-content" style="max-width:860px;margin:0 auto;">
+    <div class="page-header">
+      <h1>Publish an API / MCP Listing</h1>
+      <p>List your service on AgentExchange in minutes — no managed package required</p>
+    </div>
+
+    <div style="background:#fff;border:1px solid var(--sf-neutral-20);border-radius:var(--radius-lg);padding:28px;">
+      <!-- Wizard steps indicator -->
+      <div class="wizard-steps" id="wizardSteps">
+        <div class="wizard-step active" id="wstep-0">
+          <div class="wizard-dot">1</div>
+          <span class="wizard-label">Listing Type</span>
+        </div>
+        <div class="wizard-step" id="wstep-1">
+          <div class="wizard-dot">2</div>
+          <span class="wizard-label">API Details</span>
+        </div>
+        <div class="wizard-step" id="wstep-2">
+          <div class="wizard-dot">3</div>
+          <span class="wizard-label">Authentication</span>
+        </div>
+        <div class="wizard-step" id="wstep-3">
+          <div class="wizard-dot">4</div>
+          <span class="wizard-label">Pricing</span>
+        </div>
+        <div class="wizard-step" id="wstep-4">
+          <div class="wizard-dot">5</div>
+          <span class="wizard-label">Review & Submit</span>
+        </div>
+      </div>
+
+      <!-- Panel 0: Listing type -->
+      <div class="wizard-panel active" id="wpanel-0">
+        <div class="form-section-title">Select Listing Type</div>
+        <div class="radio-group">
+          <div class="radio-card selected" id="lt-mcp" onclick="selectListingType('mcp')">
+            <h4>🔗 MCP Server</h4>
+            <p>Register a Model Context Protocol server — tools are auto-discovered by agents</p>
+          </div>
+          <div class="radio-card" id="lt-rest" onclick="selectListingType('rest')">
+            <h4>⚡ REST API Connector</h4>
+            <p>OpenAPI-compatible endpoint — Named Credential + Apex client generated automatically</p>
+          </div>
+          <div class="radio-card" id="lt-soap" onclick="selectListingType('soap')">
+            <h4>🔌 SOAP / Legacy API</h4>
+            <p>WSDL-based service — Apex stub generated on install</p>
+          </div>
+        </div>
+        <div class="alert alert-info" style="margin-top:16px">
+          <span>ℹ️</span>
+          <div>All listing types bypass AppExchange Security Review. Instead, we run an automated <strong>TLS 1.3 + OWASP endpoint scanner</strong> at submission time (usually completes in under 2 minutes).</div>
+        </div>
+      </div>
+
+      <!-- Panel 1: API Details -->
+      <div class="wizard-panel" id="wpanel-1">
+        <div class="form-section-title">Service Details</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Listing Name <span class="required">*</span></label>
+            <input class="form-control" value="WeatherInsight MCP Server" placeholder="e.g. My Weather API" />
+          </div>
+          <div class="form-group">
+            <label>Vendor / Company Name <span class="required">*</span></label>
+            <input class="form-control" value="Nimbus Cloud Inc." placeholder="Your company name" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Short Description <span class="required">*</span></label>
+          <input class="form-control" value="Real-time weather, forecasts, and climate risk scoring for enterprise sales planning" placeholder="One-line summary (max 120 chars)" />
+        </div>
+        <div class="form-group">
+          <label>Base API / MCP Endpoint URL <span class="required">*</span></label>
+          <input class="form-control mono" value="https://api.nimbus-cloud.io/mcp/v1" placeholder="https://api.example.com/mcp/v1" />
+          <div class="form-hint">Must be HTTPS. TLS 1.3 required. No private VPCs in Phase 1.</div>
+        </div>
+        <div class="form-group">
+          <label>OpenAPI / MCP Schema URL</label>
+          <input class="form-control mono" value="https://api.nimbus-cloud.io/mcp/v1/.well-known/mcp.json" placeholder="https://api.example.com/openapi.json" />
+          <div class="form-hint">Optional — if provided, Agentforce will auto-generate Action definitions from your schema.</div>
+        </div>
+        <div class="form-group">
+          <label>Handshake / Registration Endpoint <span class="required">*</span></label>
+          <input class="form-control mono" value="https://api.nimbus-cloud.io/agentexchange/register" placeholder="https://api.example.com/marketplace/register" />
+          <div class="form-hint">AgentExchange will POST a signed JWT here upon every purchase. You return OAuth credentials or an API key.</div>
+        </div>
+        <div class="form-group">
+          <label>Skill / Capability Tags</label>
+          <input class="form-control" value="weather, forecasting, climate-risk, geolocation" placeholder="Comma-separated tags e.g. crm, analytics, ai" />
+          <div class="form-hint">Used for search and Vibe Coding recommendations.</div>
+        </div>
+      </div>
+
+      <!-- Panel 2: Auth -->
+      <div class="wizard-panel" id="wpanel-2">
+        <div class="form-section-title">Authentication Scheme</div>
+        <p style="font-size:13px;color:var(--sf-neutral-50);margin-bottom:16px">Select how your API will authenticate Customer Orgs after purchase. Credentials are transmitted securely via the handshake — never exposed to the Admin user.</p>
+        <div class="radio-group" style="margin-bottom:20px">
+          <div class="radio-card selected" id="auth-oauth2" onclick="selectAuth('oauth2')">
+            <h4>OAuth 2.0 Client Credentials</h4>
+            <p>Return <code>client_id</code>, <code>client_secret</code>, <code>token_url</code></p>
+          </div>
+          <div class="radio-card" id="auth-apikey" onclick="selectAuth('apikey')">
+            <h4>API Key</h4>
+            <p>Return a static or rotatable API key in header / query param</p>
+          </div>
+          <div class="radio-card" id="auth-bearer" onclick="selectAuth('bearer')">
+            <h4>Bearer Token</h4>
+            <p>Return a long-lived JWT bearer token</p>
+          </div>
+        </div>
+        <div class="form-section-title">Expected Handshake Response</div>
+        <div class="code-block">
+<span class="cm">// AgentExchange will POST this JWT to your Handshake Endpoint:</span>
+{
+  <span class="kw">"transaction_id"</span>: <span class="str">"txn_2e8a4f..."</span>,
+  <span class="kw">"org_id"</span>:        <span class="str">"00D000000000001"</span>,
+  <span class="kw">"tenant_id"</span>:     <span class="str">"acme-corp"</span>,
+  <span class="kw">"listing_id"</span>:    <span class="str">"lst_weatherinsight"</span>,
+  <span class="kw">"callback_url"</span>:   <span class="str">"https://agentexchange.salesforce.com/verify/txn_2e8a4f"</span>,
+  <span class="kw">"iat"</span>: <span class="str">1748000000</span>, <span class="kw">"exp"</span>: <span class="str">1748000900</span>  <span class="cm">// 15-minute window</span>
+}
+
+<span class="cm">// Your endpoint must respond within 15s with:</span>
+{
+  <span class="kw">"auth_method"</span>:   <span class="str">"OAuth2"</span>,
+  <span class="kw">"client_id"</span>:     <span class="str">"&lt;org-specific-client-id&gt;"</span>,
+  <span class="kw">"client_secret"</span>: <span class="str">"&lt;org-specific-secret&gt;"</span>,
+  <span class="kw">"token_url"</span>:     <span class="str">"https://auth.nimbus-cloud.io/oauth/token"</span>
+}</div>
+        <div class="form-group">
+          <label>Test Handshake Endpoint Now</label>
+          <button class="btn btn-secondary btn-sm" onclick="testHandshake()">▶ Run Automated OWASP + TLS Scan</button>
+          <div id="scanResult" style="margin-top:10px;display:none">
+            <div class="alert alert-success"><span>✅</span><div><strong>Scan passed!</strong> TLS 1.3 confirmed. No OWASP vulnerabilities detected. Endpoint responded in 340ms.</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel 3: Pricing -->
+      <div class="wizard-panel" id="wpanel-3">
+        <div class="form-section-title">Pricing Model</div>
+        <div class="pricing-cards" id="pricingCards">
+          <div class="pricing-card selected" onclick="selectPricing(this,'free')">
+            <h4>Free Tier</h4>
+            <div class="price">$0 <span>/ mo</span></div>
+            <div class="desc">500 calls/month included</div>
+          </div>
+          <div class="pricing-card" onclick="selectPricing(this,'pro')">
+            <h4>Professional</h4>
+            <div class="price">$49 <span>/ mo</span></div>
+            <div class="desc">10,000 calls/month</div>
+          </div>
+          <div class="pricing-card" onclick="selectPricing(this,'enterprise')">
+            <h4>Enterprise</h4>
+            <div class="price">$299 <span>/ mo</span></div>
+            <div class="desc">Unlimited · SLA 99.9%</div>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Billing Cycle</label>
+            <select class="form-control">
+              <option>Monthly</option>
+              <option>Annual (save 20%)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Cancellation Policy</label>
+            <select class="form-control">
+              <option>Cancel anytime</option>
+              <option>30-day notice required</option>
+              <option>Annual contract — no mid-term cancel</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Overage Rate (per 1,000 additional calls)</label>
+          <input class="form-control" value="$2.50" placeholder="e.g. $2.50" />
+        </div>
+        <div class="alert alert-warning">
+          <span>⚠️</span>
+          <div>Salesforce collects a <strong>15% marketplace take-rate</strong> on all subscription revenue generated through AgentExchange. This is deducted from your monthly payout.</div>
+        </div>
+      </div>
+
+      <!-- Panel 4: Review & Submit -->
+      <div class="wizard-panel" id="wpanel-4">
+        <div class="form-section-title">Review & Submit Listing</div>
+        <div class="info-grid">
+          <div class="info-block"><div class="label">Listing Name</div><div class="value">WeatherInsight MCP Server</div></div>
+          <div class="info-block"><div class="label">Vendor</div><div class="value">Nimbus Cloud Inc.</div></div>
+          <div class="info-block"><div class="label">Type</div><div class="value blue">MCP Server</div></div>
+          <div class="info-block"><div class="label">Auth</div><div class="value">OAuth 2.0 Client Credentials</div></div>
+          <div class="info-block"><div class="label">Base Endpoint</div><div class="value" style="font-family:monospace;font-size:12px">api.nimbus-cloud.io/mcp/v1</div></div>
+          <div class="info-block"><div class="label">Starting Price</div><div class="value green">Free / $49 / $299 per month</div></div>
+        </div>
+        <div class="alert alert-info">
+          <span>🔍</span>
+          <div>Submitting triggers an automated security scan (TLS + OWASP) and a mock handshake validation. You'll receive a Salesforce Partner notification within <strong>3 business days</strong> once your listing is reviewed and active.</div>
+        </div>
+        <div id="submitSuccess" style="display:none">
+          <div class="success-screen" style="padding:20px 0">
+            <div class="check-circle">✓</div>
+            <h2>Listing Submitted!</h2>
+            <p>Your MCP Server listing is under review. Estimated time to "Active" status: <strong>1–3 business days</strong>. You'll receive a notification at <em>partner@nimbus-cloud.io</em>.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wizard nav buttons -->
+      <div style="display:flex;justify-content:space-between;margin-top:24px;padding-top:20px;border-top:1px solid var(--sf-neutral-20)" id="wizardNav">
+        <button class="btn btn-secondary" id="btnBack" onclick="wizardNav(-1)" style="visibility:hidden">← Back</button>
+        <button class="btn btn-primary" id="btnNext" onclick="wizardNav(1)">Continue →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     MODAL: LISTING DETAIL
+═══════════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal modal-wide">
+    <div class="modal-header">
+      <div class="modal-logo" id="modalLogo"></div>
+      <div class="modal-title">
+        <h2 id="modalTitle"></h2>
+        <p id="modalVendor"></p>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin-right:8px">
+        <span id="modalTypePill" class="card-type-pill"></span>
+        <span id="modalAuthPill" style="background:var(--sf-neutral-10);color:var(--sf-neutral-50);border-radius:4px;padding:2px 7px;font-size:10px;font-weight:700"></span>
+      </div>
+      <button class="close-btn" onclick="closeModal('detailModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="tab-bar">
+        <div class="tab active" onclick="switchTab('overview')">Overview</div>
+        <div class="tab" onclick="switchTab('tools')">Tools / Actions</div>
+        <div class="tab" onclick="switchTab('pricing')">Pricing</div>
+        <div class="tab" onclick="switchTab('security')">Security & Compliance</div>
+      </div>
+
+      <!-- Overview tab -->
+      <div class="tab-panel active" id="tab-overview">
+        <p id="modalDesc" style="font-size:13px;color:var(--sf-neutral-50);line-height:1.7;margin-bottom:20px"></p>
+        <div class="info-grid" id="modalInfoGrid"></div>
+        <div id="modalProvisionNote"></div>
+      </div>
+
+      <!-- Tools tab -->
+      <div class="tab-panel" id="tab-tools">
+        <div class="alert alert-info" id="toolsAlert"></div>
+        <div class="tool-list" id="toolList"></div>
+      </div>
+
+      <!-- Pricing tab -->
+      <div class="tab-panel" id="tab-pricing">
+        <div class="pricing-cards" id="modalPricing"></div>
+        <div id="pricingNote" style="font-size:12px;color:var(--sf-neutral-50)"></div>
+      </div>
+
+      <!-- Security tab -->
+      <div class="tab-panel" id="tab-security">
+        <div class="info-grid">
+          <div class="info-block"><div class="label">TLS Version</div><div class="value green">TLS 1.3 ✓</div></div>
+          <div class="info-block"><div class="label">OWASP Scan</div><div class="value green">Passed ✓</div></div>
+          <div class="info-block"><div class="label">Secret Storage</div><div class="value">Named Credential / Protected CMDT</div></div>
+          <div class="info-block"><div class="label">Credential Rotation</div><div class="value">On cancellation / on-demand</div></div>
+        </div>
+        <div class="alert alert-success">
+          <span>🔒</span>
+          <div>This listing was scanned with the AgentExchange automated security scanner. No secrets are stored in plain text. Credentials are injected directly into your org's platform-level secure storage.</div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <div id="modalPrice" style="font-size:14px;font-weight:700;color:var(--sf-neutral-90)"></div>
+      <div style="flex:1"></div>
+      <button class="btn btn-secondary" onclick="closeModal('detailModal')">Close</button>
+      <button class="btn btn-primary" id="btnConnect" onclick="startPurchase()">Connect to Org →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     MODAL: PURCHASE / HANDSHAKE FLOW
+═══════════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="purchaseModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-logo" id="purchaseModalLogo"></div>
+      <div class="modal-title">
+        <h2 id="purchaseModalTitle"></h2>
+        <p>One-Click Provisioning</p>
+      </div>
+      <button class="close-btn" onclick="closeModal('purchaseModal')">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <!-- Plan selection -->
+      <div id="purchaseStep1">
+        <div class="form-section-title">Choose Your Plan</div>
+        <div class="pricing-cards" id="purchasePricing"></div>
+
+        <div class="form-section-title" style="margin-top:20px">Procurement Routing</div>
+        <div class="radio-group">
+          <div class="radio-card selected" id="path-direct" onclick="selectPath('direct')">
+            <h4>⚡ Direct Checkout</h4>
+            <p>Complete purchase instantly with your pre-authorized corporate card</p>
+          </div>
+          <div class="radio-card" id="path-procurement" onclick="selectPath('procurement')">
+            <h4>📋 Send to Procurement</h4>
+            <p>Route to your Procurement Manager for review and approval</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Procurement pending -->
+      <div id="purchaseProcurementPending" style="display:none;text-align:center;padding:20px 0">
+        <div style="font-size:48px;margin-bottom:16px">📋</div>
+        <h3 style="margin-bottom:8px">Sent to Procurement Manager</h3>
+        <p style="font-size:13px;color:var(--sf-neutral-50);margin-bottom:16px">Sarah Chen (s.chen@acme.com) has been notified and will review the subscription request. You'll receive a notification once approved.</p>
+        <div class="approval-badge">Awaiting Approval</div>
+        <div class="alert alert-warning" style="margin-top:16px;text-align:left">
+          <span>⏱️</span>
+          <div>For demo purposes — <strong>click "Simulate Approval"</strong> to continue the provisioning flow as if procurement approved.</div>
+        </div>
+        <button class="btn btn-success" onclick="simulateProcurementApproval()" style="margin-top:8px">Simulate Procurement Approval →</button>
+      </div>
+
+      <!-- Handshake flow -->
+      <div id="purchaseHandshake" style="display:none">
+        <div class="form-section-title">Secure Provisioning in Progress…</div>
+        <div class="flow-steps" id="flowSteps">
+          <div class="flow-step active" id="fstep-0">
+            <div class="flow-step-num">1</div>
+            <div class="step-content">
+              <h4>Generating Encrypted Purchase JWT</h4>
+              <p>Creating signed token with OrgId, TenantId, PurchaseReference, and callback URL</p>
+            </div>
+          </div>
+          <div class="flow-step" id="fstep-1">
+            <div class="flow-step-num">2</div>
+            <div class="step-content">
+              <h4>Sending to ISV Handshake Endpoint</h4>
+              <p>Posting JWT to partner registration URL over HTTPS</p>
+            </div>
+          </div>
+          <div class="flow-step" id="fstep-2">
+            <div class="flow-step-num">3</div>
+            <div class="step-content">
+              <h4>Receiving Auth Credentials</h4>
+              <p>ISV returns OAuth client credentials / API keys</p>
+            </div>
+          </div>
+          <div class="flow-step" id="fstep-3">
+            <div class="flow-step-num">4</div>
+            <div class="step-content">
+              <h4>Provisioning to Your Org</h4>
+              <p id="fstep3desc">Registering in MCP Registry / creating Named Credential + Apex client</p>
+            </div>
+          </div>
+          <div class="flow-step" id="fstep-4">
+            <div class="flow-step-num">5</div>
+            <div class="step-content">
+              <h4>Telemetry Health Check</h4>
+              <p>Verifying connection health with a ping to ISV endpoint</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Success -->
+      <div id="purchaseSuccess" style="display:none">
+        <div class="success-screen">
+          <div class="check-circle">✓</div>
+          <h2>Connected Successfully!</h2>
+          <p id="successDesc">Your Salesforce org is now connected. Agents can immediately invoke tools from this service.</p>
+          <div class="provision-detail">
+            <ul id="provisionedItems"></ul>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <div class="modal-footer" id="purchaseFooter">
+      <button class="btn btn-secondary" onclick="closeModal('purchaseModal')">Cancel</button>
+      <button class="btn btn-primary" id="btnPurchaseNext" onclick="purchaseNext()">Confirm & Connect →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     MODAL: CANCEL SUBSCRIPTION
+═══════════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="cancelModal">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-header">
+      <div class="modal-title"><h2>Cancel Subscription</h2><p id="cancelModalSub"></p></div>
+      <button class="close-btn" onclick="closeModal('cancelModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="cancelStep1">
+        <div class="alert alert-warning">
+          <span>⚠️</span>
+          <div>Canceling will immediately <strong>deactivate the Named Credential</strong>, <strong>revoke the local token</strong>, and send a DELETE request to the ISV's endpoint. Any Apex classes using this connection will return a clear error.</div>
+        </div>
+        <div class="form-group" style="margin-top:16px">
+          <label>Reason for cancellation</label>
+          <select class="form-control">
+            <option>No longer needed</option>
+            <option>Switching to a different service</option>
+            <option>Too expensive</option>
+            <option>Technical issues</option>
+            <option>Other</option>
+          </select>
+        </div>
+      </div>
+      <div id="cancelDoing" style="display:none;text-align:center;padding:16px 0">
+        <div class="spinner" style="width:36px;height:36px;margin:0 auto 12px"></div>
+        <p>De-provisioning credentials and notifying ISV…</p>
+      </div>
+      <div id="cancelDone" style="display:none">
+        <div class="success-screen" style="padding:16px 0">
+          <div class="check-circle" style="background:var(--sf-red-light)">✕</div>
+          <h2 style="color:var(--sf-red)">Subscription Canceled</h2>
+          <p>Credentials have been revoked. The ISV has been notified. Apex connector classes remain in place but will throw clear connection errors if invoked.</p>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer" id="cancelFooter">
+      <button class="btn btn-secondary" onclick="closeModal('cancelModal')">Keep Subscription</button>
+      <button class="btn btn-danger" id="btnConfirmCancel" onclick="doCancel()">Confirm Cancellation</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<script>
+// ─── DATA ───────────────────────────────────────────────────────────────────
+
+const listings = [
+  {
+    id: 'weather-mcp',
+    name: 'WeatherInsight MCP',
+    vendor: 'Nimbus Cloud Inc.',
+    type: 'mcp',
+    logo: '🌤️',
+    logoColor: '#e8f4fd',
+    desc: 'Real-time weather data, 14-day forecasts, severe weather alerts, and climate risk scoring — all as native MCP tools for Agentforce agents handling field sales and logistics.',
+    tags: ['weather', 'forecasting', 'climate-risk', 'geolocation'],
+    auth: 'OAuth 2.0',
+    authShort: 'OAuth2',
+    rating: '4.9',
+    reviews: 128,
+    price: '$0',
+    priceSuffix: '/ mo free tier',
+    plans: [
+      { name: 'Free', price: '$0', desc: '500 calls/mo' },
+      { name: 'Pro', price: '$49', desc: '10,000 calls/mo' },
+      { name: 'Enterprise', price: '$299', desc: 'Unlimited · SLA 99.9%' }
+    ],
+    ribbon: null,
+    ribbonClass: '',
+    tools: [
+      { name: 'get_current_weather', desc: 'Returns current conditions for a lat/lon or address', params: ['location', 'units'], isMcp: true },
+      { name: 'get_forecast', desc: '14-day hourly forecast with precipitation probability', params: ['location', 'days', 'units'], isMcp: true },
+      { name: 'get_severe_alerts', desc: 'Active NWS/ECMWF severe weather alerts for a region', params: ['region_code'], isMcp: true },
+      { name: 'score_climate_risk', desc: 'Returns a 0–100 climate risk index for supply chain planning', params: ['location', 'horizon_months'], isMcp: true },
+    ],
+    provisionType: 'mcp',
+    provisionedItems: ['MCP Server registered in org MCP Registry', 'Tools auto-exposed as Agentforce Actions', 'Audit log entry created', 'Health check confirmed (ping 42ms)'],
+    new: true,
+  },
+  {
+    id: 'docai-mcp',
+    name: 'DocuMind AI MCP',
+    vendor: 'PaperTrail Systems',
+    type: 'mcp',
+    logo: '📄',
+    logoColor: '#f3eeff',
+    desc: 'Extract structured data, summarize contracts, detect anomalies, and translate documents via MCP tools. Connects to your document store or accepts raw text.',
+    tags: ['documents', 'extraction', 'summarization', 'contracts'],
+    auth: 'API Key',
+    authShort: 'API Key',
+    rating: '4.7',
+    reviews: 84,
+    price: '$79',
+    priceSuffix: '/ mo',
+    plans: [
+      { name: 'Starter', price: '$79', desc: '5,000 pages/mo' },
+      { name: 'Business', price: '$249', desc: '50,000 pages/mo' },
+    ],
+    ribbon: 'Popular',
+    ribbonClass: '',
+    tools: [
+      { name: 'extract_entities', desc: 'Extract named entities, dates, monetary values from a document', params: ['document_url', 'entity_types'], isMcp: true },
+      { name: 'summarize_document', desc: 'AI-powered document summary with configurable length', params: ['document_url', 'max_words'], isMcp: true },
+      { name: 'detect_clauses', desc: 'Identify and score contract clauses by risk level', params: ['document_url', 'clause_categories'], isMcp: true },
+    ],
+    provisionType: 'mcp',
+    provisionedItems: ['MCP Server registered in org MCP Registry', 'Tools auto-exposed as Agentforce Actions', 'API key stored in Protected Custom Metadata', 'Health check confirmed (ping 67ms)'],
+    new: false,
+  },
+  {
+    id: 'legaltrack-mcp',
+    name: 'LegalTrack MCP',
+    vendor: 'JurisCloud LLC',
+    type: 'mcp',
+    logo: '⚖️',
+    logoColor: '#fef3e2',
+    desc: 'Real-time case law search, regulatory change alerts, contract compliance checking, and jurisdiction risk scoring — built as MCP tools for legal and compliance teams.',
+    tags: ['legal', 'compliance', 'contracts', 'ai'],
+    auth: 'OAuth 2.0',
+    authShort: 'OAuth2',
+    rating: '4.8',
+    reviews: 42,
+    price: '$199',
+    priceSuffix: '/ mo',
+    plans: [
+      { name: 'Professional', price: '$199', desc: '1,000 queries/mo' },
+      { name: 'Enterprise', price: '$799', desc: 'Unlimited · Custom SLA' },
+    ],
+    ribbon: 'New',
+    ribbonClass: 'new-ribbon',
+    tools: [
+      { name: 'search_case_law', desc: 'Full-text search across 40M+ US federal and state cases', params: ['query', 'jurisdiction', 'date_range'], isMcp: true },
+      { name: 'check_contract_compliance', desc: 'Score a contract against a regulatory framework', params: ['contract_text', 'framework'], isMcp: true },
+      { name: 'get_regulatory_alerts', desc: 'Latest regulatory changes for a specified domain', params: ['domain', 'jurisdiction'], isMcp: true },
+    ],
+    provisionType: 'mcp',
+    provisionedItems: ['MCP Server registered in org MCP Registry', 'Tools auto-exposed as Agentforce Actions', 'OAuth Named Credential created', 'Health check confirmed (ping 88ms)'],
+    new: true,
+  },
+  {
+    id: 'clearbit-api',
+    name: 'Clearbit Enrichment API',
+    vendor: 'Clearbit',
+    type: 'api',
+    logo: '🔍',
+    logoColor: '#e8f4fd',
+    desc: 'Enrich Salesforce leads and accounts with firmographic data, technographics, and company metadata in real time via a zero-package REST API connector.',
+    tags: ['crm', 'enrichment', 'data', 'sales'],
+    auth: 'API Key',
+    authShort: 'API Key',
+    rating: '4.6',
+    reviews: 312,
+    price: '$99',
+    priceSuffix: '/ mo',
+    plans: [
+      { name: 'Growth', price: '$99', desc: '2,500 enrichments/mo' },
+      { name: 'Business', price: '$399', desc: '15,000 enrichments/mo' },
+    ],
+    ribbon: 'Popular',
+    ribbonClass: '',
+    tools: [
+      { name: 'POST /enrich/company', desc: 'Enrich a company record by domain or name', params: ['domain', 'name'], isMcp: false },
+      { name: 'POST /enrich/person', desc: 'Enrich a lead by email address', params: ['email'], isMcp: false },
+    ],
+    provisionType: 'apex',
+    provisionedItems: ['Named Credential created: ClearbitEnrichment', 'External Credential stored in platform memory', 'Apex class generated: ClearbitApiClient.cls', 'Apex class generated: ClearbitEnrichmentAction.cls', 'Health check confirmed (ping 121ms)'],
+    new: false,
+  },
+  {
+    id: 'sendgrid-api',
+    name: 'SendGrid Email API',
+    vendor: 'Twilio SendGrid',
+    type: 'api',
+    logo: '📧',
+    logoColor: '#e0f5f4',
+    desc: 'Transactional email delivery, template management, and analytics via a zero-package REST connector. Generates Apex callout classes automatically on install.',
+    tags: ['email', 'comms', 'marketing'],
+    auth: 'Bearer Token',
+    authShort: 'Bearer',
+    rating: '4.5',
+    reviews: 556,
+    price: '$0',
+    priceSuffix: '/ mo free tier',
+    plans: [
+      { name: 'Free', price: '$0', desc: '100 emails/day' },
+      { name: 'Essentials', price: '$19.95', desc: '50,000 emails/mo' },
+      { name: 'Pro', price: '$89.95', desc: '1.5M emails/mo' },
+    ],
+    ribbon: null,
+    ribbonClass: '',
+    tools: [
+      { name: 'POST /mail/send', desc: 'Send a transactional email with dynamic template substitution', params: ['to', 'template_id', 'dynamic_data'], isMcp: false },
+      { name: 'GET /stats', desc: 'Retrieve delivery, open, and click stats for a date range', params: ['start_date', 'end_date', 'aggregated_by'], isMcp: false },
+    ],
+    provisionType: 'apex',
+    provisionedItems: ['Named Credential created: SendGridEmail', 'Bearer token stored in External Credential', 'Apex class generated: SendGridApiClient.cls', 'Apex class generated: SendEmailAction.cls', 'Health check confirmed (ping 54ms)'],
+    new: false,
+  },
+  {
+    id: 'maps-mcp',
+    name: 'TerraRoute MCP',
+    vendor: 'GeoStack Labs',
+    type: 'mcp',
+    logo: '🗺️',
+    logoColor: '#eaf5ea',
+    desc: 'Routing, geocoding, territory optimization, and drive-time analysis as MCP tools. Ideal for field service and logistics Agentforce agents.',
+    tags: ['maps', 'routing', 'geolocation', 'field-service'],
+    auth: 'OAuth 2.0',
+    authShort: 'OAuth2',
+    rating: '4.7',
+    reviews: 67,
+    price: '$59',
+    priceSuffix: '/ mo',
+    plans: [
+      { name: 'Standard', price: '$59', desc: '5,000 requests/mo' },
+      { name: 'Pro', price: '$189', desc: '50,000 requests/mo' },
+    ],
+    ribbon: 'New',
+    ribbonClass: 'new-ribbon',
+    tools: [
+      { name: 'geocode_address', desc: 'Convert an address string to lat/lon coordinates', params: ['address', 'country'], isMcp: true },
+      { name: 'get_route', desc: 'Optimal route between multiple waypoints with traffic', params: ['origin', 'destination', 'waypoints'], isMcp: true },
+      { name: 'optimize_territory', desc: 'Cluster and balance a set of accounts into sales territories', params: ['accounts', 'rep_count', 'metric'], isMcp: true },
+    ],
+    provisionType: 'mcp',
+    provisionedItems: ['MCP Server registered in org MCP Registry', 'Tools auto-exposed as Agentforce Actions', 'OAuth Named Credential created', 'Health check confirmed (ping 73ms)'],
+    new: true,
+  },
+];
+
+// Active subscriptions (pre-existing)
+let subscriptions = [
+  { id: 'clearbit-api', plan: 'Growth', cost: '$99/mo', provisioned: '2026-03-12', status: 'active' },
+];
+
+let currentListing = null;
+let purchaseStep = 0;
+let selectedPath = 'direct';
+let cancelTargetId = null;
+let wizardStep = 0;
+let wizardListingType = 'mcp';
+let activeChip = 'all';
+let currentRole = 'admin';
+
+// ─── ROLE SWITCHER ─────────────────────────────────────────────────────────
+function setRole(role) {
+  currentRole = role;
+  ['admin','procurement','isv'].forEach(r => {
+    document.getElementById('roleBtn-' + r).classList.toggle('active', r === role);
+  });
+  const labels = { admin: 'Customer Admin', procurement: 'Procurement Manager', isv: 'ISV Partner' };
+  const initials = { admin: 'CA', procurement: 'PM', isv: 'IS' };
+  document.getElementById('roleLabel').textContent = labels[role];
+  document.getElementById('avatarInitial').textContent = initials[role];
+
+  if (role === 'isv') switchView('isv');
+  else if (role === 'procurement') switchView('subscriptions');
+  else switchView('marketplace');
+}
+
+// ─── VIEW SWITCHER ──────────────────────────────────────────────────────────
+function switchView(view) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + view).classList.add('active');
+  document.querySelectorAll('.top-nav nav a').forEach((a, i) => {
+    const views = ['marketplace','subscriptions','isv'];
+    a.classList.toggle('active', views[i] === view);
+  });
+  if (view === 'subscriptions') renderSubscriptions();
+}
+
+// ─── RENDER CARDS ──────────────────────────────────────────────────────────
+function cardHTML(l) {
+  const connected = subscriptions.some(s => s.id === l.id);
+  const typePill = l.type === 'mcp' ? 'pill-mcp' : l.type === 'api' ? 'pill-api' : 'pill-pkg';
+  const typeLabel = l.type === 'mcp' ? 'MCP Server' : l.type === 'api' ? 'REST API' : 'Package';
+  const stars = '★'.repeat(Math.round(parseFloat(l.rating))) + '☆'.repeat(5 - Math.round(parseFloat(l.rating)));
+  const ribbon = l.ribbon ? `<div class="card-ribbon ${l.ribbonClass}">${l.ribbon}</div>` : '';
+  const connectedBadge = connected ? `<div class="card-ribbon" style="background:var(--sf-green)">Connected</div>` : ribbon;
+  return `
+    <div class="listing-card" onclick="openDetail('${l.id}')">
+      ${connectedBadge}
+      <div class="card-top">
+        <div class="card-logo" style="background:${l.logoColor}">${l.logo}</div>
+        <div class="card-meta">
+          <div class="card-name">${l.name}</div>
+          <div class="card-vendor">${l.vendor}</div>
+        </div>
+        <span class="card-type-pill ${typePill}">${typeLabel}</span>
+      </div>
+      <div class="card-desc">${l.desc}</div>
+      <div class="card-tags">${l.tags.slice(0,3).map(t=>`<span class="tag-sm">${t}</span>`).join('')}</div>
+      <div class="card-footer">
+        <div class="card-price">${l.price} <span>${l.priceSuffix}</span></div>
+        <div class="card-stars" title="${l.rating}/5">${stars} <span style="color:var(--sf-neutral-50);font-size:11px">(${l.reviews})</span></div>
+      </div>
+    </div>`;
+}
+
+function renderMarketplace() {
+  const mcp = listings.filter(l => l.type === 'mcp');
+  const api = listings.filter(l => l.type === 'api');
+  document.getElementById('mcpGrid').innerHTML = mcp.map(cardHTML).join('');
+  document.getElementById('apiGrid').innerHTML = api.slice(0,4).map(cardHTML).join('');
+}
+
+function chipFilter(chip) {
+  activeChip = chip;
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  document.getElementById('chip-' + chip).classList.add('active');
+
+  const mcpSec = document.getElementById('mcpSection');
+  const apiSec = document.getElementById('apiSection');
+  const allSec = document.getElementById('allSection');
+
+  let filtered;
+  if (chip === 'all') {
+    mcpSec.style.display = ''; apiSec.style.display = ''; allSec.style.display = 'none';
+    return;
+  }
+  if (chip === 'mcp') filtered = listings.filter(l => l.type === 'mcp');
+  else if (chip === 'api') filtered = listings.filter(l => l.type === 'api');
+  else if (chip === 'package') filtered = listings.filter(l => l.type === 'package');
+  else if (chip === 'new') filtered = listings.filter(l => l.new);
+  else filtered = listings;
+
+  mcpSec.style.display = 'none'; apiSec.style.display = 'none'; allSec.style.display = '';
+  document.getElementById('allGrid').innerHTML = filtered.map(cardHTML).join('');
+}
+
+function filterListings() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  if (!q) { chipFilter(activeChip); return; }
+  const filtered = listings.filter(l =>
+    l.name.toLowerCase().includes(q) ||
+    l.vendor.toLowerCase().includes(q) ||
+    l.desc.toLowerCase().includes(q) ||
+    l.tags.some(t => t.includes(q))
+  );
+  document.getElementById('mcpSection').style.display = 'none';
+  document.getElementById('apiSection').style.display = 'none';
+  document.getElementById('allSection').style.display = '';
+  document.querySelector('#allSection .section-heading h2').textContent = `${filtered.length} result${filtered.length !== 1 ? 's' : ''} for "${document.getElementById('searchInput').value}"`;
+  document.getElementById('allGrid').innerHTML = filtered.length ? filtered.map(cardHTML).join('') : '<p style="color:var(--sf-neutral-50);font-size:13px">No listings found.</p>';
+}
+
+function filterCategory(cat) { chipFilter(cat); }
+function filterTag(t) { document.getElementById('searchInput').value = t; filterListings(); }
+function filterAuth(a) {}
+
+// ─── LISTING DETAIL MODAL ──────────────────────────────────────────────────
+function openDetail(id) {
+  const l = listings.find(x => x.id === id);
+  if (!l) return;
+  currentListing = l;
+  const connected = subscriptions.some(s => s.id === l.id);
+
+  document.getElementById('modalLogo').textContent = l.logo;
+  document.getElementById('modalLogo').style.background = l.logoColor;
+  document.getElementById('modalTitle').textContent = l.name;
+  document.getElementById('modalVendor').textContent = l.vendor + ' · ★ ' + l.rating + ' (' + l.reviews + ' reviews)';
+  document.getElementById('modalDesc').textContent = l.desc;
+
+  const typePill = l.type === 'mcp' ? 'pill-mcp' : 'pill-api';
+  const typeLabel = l.type === 'mcp' ? 'MCP Server' : 'REST API';
+  document.getElementById('modalTypePill').textContent = typeLabel;
+  document.getElementById('modalTypePill').className = 'card-type-pill ' + typePill;
+  document.getElementById('modalAuthPill').textContent = l.authShort;
+
+  // Info grid
+  const ig = document.getElementById('modalInfoGrid');
+  ig.innerHTML = `
+    <div class="info-block"><div class="label">Listing Type</div><div class="value">${typeLabel}</div></div>
+    <div class="info-block"><div class="label">Auth Method</div><div class="value">${l.auth}</div></div>
+    <div class="info-block"><div class="label">Starting Price</div><div class="value">${l.price} <span style="font-size:12px;color:var(--sf-neutral-50)">${l.priceSuffix}</span></div></div>
+    <div class="info-block"><div class="label">Provisioning</div><div class="value">${l.provisionType === 'mcp' ? 'MCP Registry' : 'Named Credential + Apex'}</div></div>
+  `;
+
+  // Provision note
+  const note = document.getElementById('modalProvisionNote');
+  if (l.provisionType === 'mcp') {
+    note.innerHTML = `<div class="alert alert-info"><span>🔗</span><div>Connecting this service will <strong>register it in your org's native MCP Server Registry</strong>. All ${l.tools.length} tools will be immediately available as Agentforce Actions — no code needed.</div></div>`;
+  } else {
+    note.innerHTML = `<div class="alert alert-info"><span>⚡</span><div>Connecting this service will <strong>create a Named Credential</strong> and automatically generate <strong>compile-ready Apex callout classes</strong> mapped to the OpenAPI schema. No secrets are exposed to org users.</div></div>`;
+  }
+
+  // Tools tab
+  document.getElementById('toolsAlert').innerHTML = l.type === 'mcp'
+    ? '🔗 These are MCP tools — after connecting, they\'re auto-discoverable by any Agentforce agent in your org.'
+    : '⚡ These REST endpoints have Apex callout classes auto-generated on install.';
+  document.getElementById('toolList').innerHTML = l.tools.map(t => `
+    <div class="tool-item ${t.isMcp ? 'mcp-tool' : ''}">
+      <h4>${t.name}</h4>
+      <p>${t.desc}</p>
+      <div class="param-list">${t.params.map(p=>`<span class="param-tag">${p}</span>`).join('')}</div>
+    </div>`).join('');
+
+  // Pricing tab
+  document.getElementById('modalPricing').innerHTML = l.plans.map((p, i) => `
+    <div class="pricing-card ${i === 0 ? 'selected' : ''}" onclick="this.parentElement.querySelectorAll('.pricing-card').forEach(c=>c.classList.remove('selected'));this.classList.add('selected')">
+      <h4>${p.name}</h4>
+      <div class="price">${p.price} <span>/mo</span></div>
+      <div class="desc">${p.desc}</div>
+    </div>`).join('');
+  document.getElementById('pricingNote').textContent = 'All plans include 99.5% uptime SLA and automatic credential rotation on renewal. Cancel anytime.';
+
+  document.getElementById('modalPrice').textContent = 'From ' + l.price + ' ' + l.priceSuffix;
+
+  const btnConnect = document.getElementById('btnConnect');
+  if (connected) {
+    btnConnect.textContent = '✓ Connected — View Details';
+    btnConnect.className = 'btn btn-success';
+  } else {
+    btnConnect.textContent = 'Connect to Org →';
+    btnConnect.className = 'btn btn-primary';
+  }
+
+  // Reset tabs
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab')[0].classList.add('active');
+  document.getElementById('tab-overview').classList.add('active');
+
+  openModal('detailModal');
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  const tabs = ['overview','tools','pricing','security'];
+  document.querySelectorAll('.tab')[tabs.indexOf(name)].classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+}
+
+// ─── PURCHASE MODAL ────────────────────────────────────────────────────────
+let purchaseStage = 'plans'; // plans | procurement | handshake | success
+
+function startPurchase() {
+  if (!currentListing) return;
+  const l = currentListing;
+  closeModal('detailModal');
+
+  document.getElementById('purchaseModalLogo').textContent = l.logo;
+  document.getElementById('purchaseModalLogo').style.background = l.logoColor;
+  document.getElementById('purchaseModalTitle').textContent = l.name;
+
+  document.getElementById('purchasePricing').innerHTML = l.plans.map((p, i) => `
+    <div class="pricing-card ${i === 0 ? 'selected' : ''}" onclick="this.parentElement.querySelectorAll('.pricing-card').forEach(c=>c.classList.remove('selected'));this.classList.add('selected')">
+      <h4>${p.name}</h4>
+      <div class="price">${p.price} <span>/mo</span></div>
+      <div class="desc">${p.desc}</div>
+    </div>`).join('');
+
+  // Reset all steps
+  ['purchaseStep1','purchaseProcurementPending','purchaseHandshake','purchaseSuccess'].forEach(id => {
+    document.getElementById(id).style.display = 'none';
+  });
+  document.getElementById('purchaseStep1').style.display = '';
+  document.getElementById('purchaseFooter').style.display = 'flex';
+  document.getElementById('btnPurchaseNext').textContent = 'Confirm & Connect →';
+  document.getElementById('btnPurchaseNext').disabled = false;
+  selectPath('direct');
+  purchaseStage = 'plans';
+
+  openModal('purchaseModal');
+}
+
+function selectPath(path) {
+  selectedPath = path;
+  document.getElementById('path-direct').classList.toggle('selected', path === 'direct');
+  document.getElementById('path-procurement').classList.toggle('selected', path === 'procurement');
+}
+
+function purchaseNext() {
+  if (purchaseStage === 'plans') {
+    if (selectedPath === 'procurement') {
+      purchaseStage = 'procurement';
+      document.getElementById('purchaseStep1').style.display = 'none';
+      document.getElementById('purchaseProcurementPending').style.display = '';
+      document.getElementById('purchaseFooter').style.display = 'none';
+    } else {
+      purchaseStage = 'handshake';
+      document.getElementById('purchaseStep1').style.display = 'none';
+      document.getElementById('purchaseHandshake').style.display = '';
+      document.getElementById('btnPurchaseNext').disabled = true;
+      document.getElementById('btnPurchaseNext').textContent = 'Processing…';
+      runHandshakeAnimation();
+    }
+  }
+}
+
+function simulateProcurementApproval() {
+  purchaseStage = 'handshake';
+  document.getElementById('purchaseProcurementPending').style.display = 'none';
+  document.getElementById('purchaseHandshake').style.display = '';
+  document.getElementById('purchaseFooter').style.display = 'flex';
+  document.getElementById('btnPurchaseNext').disabled = true;
+  document.getElementById('btnPurchaseNext').textContent = 'Processing…';
+  runHandshakeAnimation();
+}
+
+function runHandshakeAnimation() {
+  const steps = [0,1,2,3,4];
+  const delays = [600, 1300, 2000, 2800, 3600];
+
+  // Set step 3 description based on type
+  if (currentListing.provisionType === 'mcp') {
+    document.getElementById('fstep3desc').textContent = 'Registering MCP Server in org MCP Registry';
+  } else {
+    document.getElementById('fstep3desc').textContent = 'Creating Named Credential + generating Apex callout classes';
+  }
+
+  // Reset all steps
+  steps.forEach(i => {
+    const s = document.getElementById('fstep-' + i);
+    s.classList.remove('done','active');
+    s.querySelector('.flow-step-num').textContent = i + 1;
+  });
+  document.getElementById('fstep-0').classList.add('active');
+
+  steps.forEach((step, idx) => {
+    setTimeout(() => {
+      if (idx > 0) {
+        document.getElementById('fstep-' + (step-1)).classList.remove('active');
+        document.getElementById('fstep-' + (step-1)).classList.add('done');
+        document.getElementById('fstep-' + (step-1)).querySelector('.flow-step-num').textContent = '✓';
+      }
+      if (idx < steps.length) {
+        document.getElementById('fstep-' + step).classList.add('active');
+      }
+    }, delays[idx]);
+  });
+
+  setTimeout(() => {
+    document.getElementById('fstep-4').classList.remove('active');
+    document.getElementById('fstep-4').classList.add('done');
+    document.getElementById('fstep-4').querySelector('.flow-step-num').textContent = '✓';
+    showPurchaseSuccess();
+  }, 4400);
+}
+
+function showPurchaseSuccess() {
+  purchaseStage = 'success';
+  document.getElementById('purchaseHandshake').style.display = 'none';
+  document.getElementById('purchaseSuccess').style.display = '';
+  document.getElementById('btnPurchaseNext').textContent = 'Done';
+  document.getElementById('btnPurchaseNext').disabled = false;
+  document.getElementById('btnPurchaseNext').className = 'btn btn-success';
+  document.getElementById('btnPurchaseNext').onclick = () => {
+    closeModal('purchaseModal');
+    renderMarketplace();
+    renderSubscriptions();
+  };
+
+  document.getElementById('successDesc').textContent = currentListing.provisionType === 'mcp'
+    ? 'Your org\'s MCP Registry now includes this server. All tools are immediately available to your Agentforce agents.'
+    : 'A Named Credential and Apex callout classes have been generated. Reference them in your Agentforce Actions.';
+
+  document.getElementById('provisionedItems').innerHTML = currentListing.provisionedItems.map(i => `<li>${i}</li>`).join('');
+
+  // Add to subscriptions
+  const plan = document.querySelector('#purchasePricing .pricing-card.selected');
+  subscriptions.push({
+    id: currentListing.id,
+    plan: plan ? plan.querySelector('h4').textContent : 'Standard',
+    cost: (plan ? plan.querySelector('.price').textContent.replace('\n','').trim() : currentListing.price) + '/mo',
+    provisioned: new Date().toISOString().split('T')[0],
+    status: 'active'
+  });
+}
+
+// ─── SUBSCRIPTIONS VIEW ────────────────────────────────────────────────────
+function renderSubscriptions() {
+  const tbody = document.getElementById('subTableBody');
+  if (!subscriptions.length) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--sf-neutral-50);padding:32px">No active subscriptions yet. <a style="color:var(--sf-blue);cursor:pointer" onclick="switchView(\'marketplace\')">Browse the marketplace →</a></td></tr>';
+    return;
+  }
+  tbody.innerHTML = subscriptions.map(s => {
+    const l = listings.find(x => x.id === s.id);
+    if (!l) return '';
+    const typePill = l.type === 'mcp' ? 'pill-mcp' : 'pill-api';
+    const typeLabel = l.type === 'mcp' ? 'MCP Server' : 'REST API';
+    return `<tr>
+      <td><div style="display:flex;align-items:center;gap:10px">
+        <div style="width:32px;height:32px;border-radius:8px;background:${l.logoColor};display:flex;align-items:center;justify-content:center;font-size:16px">${l.logo}</div>
+        <div><div style="font-weight:600">${l.name}</div><div style="font-size:11px;color:var(--sf-neutral-50)">${l.vendor}</div></div>
+      </div></td>
+      <td><span class="card-type-pill ${typePill}">${typeLabel}</span></td>
+      <td>${l.auth}</td>
+      <td style="font-size:12px;color:var(--sf-neutral-50)">${s.provisioned}</td>
+      <td><span class="status-dot dot-green"></span><span style="color:var(--sf-green);font-weight:600">Active</span></td>
+      <td style="font-weight:600">${s.cost}</td>
+      <td>
+        <button class="btn btn-secondary btn-sm" onclick="openDetail('${l.id}')" style="margin-right:4px">Details</button>
+        <button class="btn btn-sm" style="background:var(--sf-red-light);color:var(--sf-red);border:none" onclick="openCancelModal('${l.id}','${l.name}')">Cancel</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ─── CANCEL MODAL ──────────────────────────────────────────────────────────
+function openCancelModal(id, name) {
+  cancelTargetId = id;
+  document.getElementById('cancelModalSub').textContent = name;
+  document.getElementById('cancelStep1').style.display = '';
+  document.getElementById('cancelDoing').style.display = 'none';
+  document.getElementById('cancelDone').style.display = 'none';
+  document.getElementById('cancelFooter').style.display = 'flex';
+  document.getElementById('btnConfirmCancel').disabled = false;
+  openModal('cancelModal');
+}
+
+function doCancel() {
+  document.getElementById('cancelStep1').style.display = 'none';
+  document.getElementById('cancelDoing').style.display = '';
+  document.getElementById('cancelFooter').style.display = 'none';
+  setTimeout(() => {
+    subscriptions = subscriptions.filter(s => s.id !== cancelTargetId);
+    document.getElementById('cancelDoing').style.display = 'none';
+    document.getElementById('cancelDone').style.display = '';
+    renderSubscriptions();
+    renderMarketplace();
+    setTimeout(() => closeModal('cancelModal'), 3000);
+  }, 2000);
+}
+
+// ─── ISV WIZARD ────────────────────────────────────────────────────────────
+wizardStep = 0;
+
+function selectListingType(t) {
+  wizardListingType = t;
+  ['mcp','rest','soap'].forEach(x => document.getElementById('lt-' + x).classList.toggle('selected', x === t));
+}
+
+function selectAuth(a) {
+  ['oauth2','apikey','bearer'].forEach(x => document.getElementById('auth-' + x).classList.toggle('selected', x === a));
+}
+
+function selectPricing(el, plan) {
+  document.querySelectorAll('#pricingCards .pricing-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function testHandshake() {
+  const btn = event.target;
+  btn.textContent = '⏳ Scanning…';
+  btn.disabled = true;
+  setTimeout(() => {
+    btn.textContent = '▶ Run Automated OWASP + TLS Scan';
+    btn.disabled = false;
+    document.getElementById('scanResult').style.display = '';
+  }, 1800);
+}
+
+function wizardNav(dir) {
+  const maxStep = 4;
+  const newStep = wizardStep + dir;
+  if (newStep < 0 || newStep > maxStep) return;
+
+  if (dir === 1 && wizardStep === maxStep - 1) {
+    // Final submit
+    document.getElementById('wpanel-4').style.display = 'block';
+    document.getElementById('submitSuccess').style.display = '';
+    document.getElementById('btnNext').style.display = 'none';
+    document.getElementById('btnBack').style.display = 'none';
+    goToWizardStep(maxStep);
+    return;
+  }
+
+  goToWizardStep(newStep);
+}
+
+function goToWizardStep(step) {
+  document.querySelectorAll('.wizard-panel').forEach((p, i) => p.classList.toggle('active', i === step));
+
+  // Update step indicators
+  for (let i = 0; i <= 4; i++) {
+    const el = document.getElementById('wstep-' + i);
+    el.classList.remove('active','done');
+    if (i < step) el.classList.add('done');
+    else if (i === step) el.classList.add('active');
+  }
+
+  document.getElementById('btnBack').style.visibility = step === 0 ? 'hidden' : 'visible';
+  document.getElementById('btnNext').textContent = step === 3 ? 'Submit Listing →' : 'Continue →';
+  document.getElementById('btnNext').style.display = '';
+  document.getElementById('btnBack').style.display = '';
+  wizardStep = step;
+}
+
+// ─── MODAL HELPERS ─────────────────────────────────────────────────────────
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// Close on overlay click
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
+});
+
+// ─── INIT ──────────────────────────────────────────────────────────────────
+renderMarketplace();
+renderSubscriptions();
+</script>
+</body>
+</html>
